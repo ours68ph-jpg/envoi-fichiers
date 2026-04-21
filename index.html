@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Envoyer des fichiers</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bleu:       #1a6fd4;
+      --bleu-clair: #e8f1fb;
+      --vert:       #1aaa55;
+      --vert-clair: #e6f7ee;
+      --rouge:      #d63f3f;
+      --rouge-clair:#fdeaea;
+      --gris:       #6b7280;
+      --gris-clair: #f4f6f9;
+      --blanc:      #ffffff;
+      --texte:      #1a1f2e;
+      --rayon:      18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(160deg, #e8f1fb 0%, #f9fafc 60%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 48px;
+      color: var(--texte);
+    }
+
+    /* ── HEADER ── */
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .logo {
+      width: 72px; height: 72px;
+      background: var(--bleu);
+      border-radius: 22px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+      box-shadow: 0 8px 24px rgba(26,111,212,0.25);
+    }
+    .logo svg { width: 36px; height: 36px; fill: white; }
+    h1 {
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: var(--texte);
+      line-height: 1.2;
+    }
+    .sous-titre {
+      font-size: 1.05rem;
+      color: var(--gris);
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--blanc);
+      border-radius: var(--rayon);
+      box-shadow: 0 4px 32px rgba(0,0,0,0.08);
+      padding: 28px 22px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    /* ── ZONE DE DROP ── */
+    .zone-drop {
+      border: 3px dashed #b8cceb;
+      border-radius: 14px;
+      background: var(--bleu-clair);
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s;
+      position: relative;
+    }
+    .zone-drop:hover, .zone-drop.survol {
+      border-color: var(--bleu);
+      background: #d6e6f9;
+    }
+    .zone-drop input[type="file"] {
+      position: absolute; inset: 0;
+      opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .zone-drop .icone-upload {
+      font-size: 3.2rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+    .zone-drop .texte-principal {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--bleu);
+      display: block;
+      margin-bottom: 6px;
+    }
+    .zone-drop .texte-secondaire {
+      font-size: 0.95rem;
+      color: var(--gris);
+      font-weight: 600;
+    }
+
+    /* ── LISTE FICHIERS ── */
+    #liste-fichiers { margin-top: 20px; }
+    .fichier-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--gris-clair);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      animation: glisse .25s ease;
+    }
+    @keyframes glisse {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fichier-icone { font-size: 1.6rem; flex-shrink: 0; }
+    .fichier-info { flex: 1; min-width: 0; }
+    .fichier-nom {
+      font-weight: 700;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .fichier-taille {
+      font-size: 0.82rem;
+      color: var(--gris);
+      font-weight: 600;
+    }
+    .fichier-statut { font-size: 1.3rem; flex-shrink: 0; }
+
+    /* Avertissement taille */
+    .alerte-taille {
+      background: #fff7e6;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #92400e;
+      margin-top: 12px;
+      display: none;
+    }
+
+    /* ── BOUTON ENVOYER ── */
+    #btn-envoyer {
+      width: 100%;
+      margin-top: 22px;
+      padding: 20px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: white;
+      background: var(--bleu);
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(26,111,212,0.35);
+      transition: transform .15s, box-shadow .15s, background .15s;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    #btn-envoyer:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(26,111,212,0.4); }
+    #btn-envoyer:active { transform: translateY(0); }
+    #btn-envoyer:disabled { background: #94a3b8; box-shadow: none; cursor: not-allowed; transform: none; }
+
+    /* Bouton vider */
+    #btn-vider {
+      width: 100%; margin-top: 10px;
+      padding: 14px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      color: var(--gris); background: transparent;
+      border: 2px solid #d1d5db; border-radius: 14px;
+      cursor: pointer; transition: all .15s; display: none;
+    }
+    #btn-vider:hover { background: var(--gris-clair); }
+
+    /* ── BARRE DE PROGRESSION ── */
+    #zone-progression { margin-top: 20px; display: none; }
+    .label-progression {
+      font-weight: 700; font-size: 0.95rem;
+      margin-bottom: 8px; color: var(--texte);
+    }
+    .barre-fond {
+      background: #e2e8f0; border-radius: 999px; height: 16px; overflow: hidden;
+    }
+    .barre-remplie {
+      height: 100%;
+      background: linear-gradient(90deg, var(--bleu), #4f9cf0);
+      border-radius: 999px;
+      width: 0%;
+      transition: width .4s ease;
+    }
+    .compteur { font-size: 0.85rem; color: var(--gris); font-weight: 600; margin-top: 6px; }
+
+    /* ── SUCCÈS ── */
+    #zone-succes {
+      display: none; text-align: center; padding: 24px 16px;
+    }
+    .succes-icone { font-size: 5rem; display: block; margin-bottom: 16px; }
+    .succes-titre {
+      font-size: 1.6rem; font-weight: 900; color: var(--vert); margin-bottom: 10px;
+    }
+    .succes-texte { font-size: 1rem; color: var(--gris); font-weight: 600; }
+    #btn-nouveau {
+      display: inline-block; margin-top: 24px;
+      padding: 16px 32px;
+      background: var(--vert); color: white;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.1rem; font-weight: 800;
+      border: none; border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(26,170,85,0.3);
+    }
+
+    /* ── ERREUR ── */
+    #zone-erreur {
+      display: none;
+      background: var(--rouge-clair);
+      border: 2px solid var(--rouge);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 16px;
+      font-weight: 700;
+      color: var(--rouge);
+      font-size: 0.95rem;
+    }
+
+    /* ── FOOTER ── */
+    .footer {
+      margin-top: 28px;
+      font-size: 0.82rem;
+      color: #94a3b8;
+      text-align: center;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo">
+      <svg viewBox="0 0 24 24"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+    </div>
+    <h1>Envoyer des fichiers</h1>
+    <p class="sous-titre">Simple, rapide, sécurisé</p>
+  </div>
+
+  <div class="card" id="card-upload">
+
+    <!-- ZONE DE SÉLECTION -->
+    <div class="zone-drop" id="zone-drop">
+      <input type="file" id="input-fichiers" multiple accept="*/*">
+      <span class="icone-upload">📂</span>
+      <span class="texte-principal">Appuyez ici pour choisir vos fichiers</span>
+      <span class="texte-secondaire">Photos, documents, vidéos…<br>Vous pouvez en choisir plusieurs à la fois</span>
+    </div>
+
+    <!-- LISTE DES FICHIERS SÉLECTIONNÉS -->
+    <div id="liste-fichiers"></div>
+
+    <!-- AVERTISSEMENT TAILLE -->
+    <div class="alerte-taille" id="alerte-taille">
+      ⚠️ Certains fichiers dépassent 35 Mo. Ils pourraient ne pas s'envoyer correctement.
+    </div>
+
+    <!-- ERREUR -->
+    <div id="zone-erreur"></div>
+
+    <!-- BOUTON ENVOYER -->
+    <button id="btn-envoyer">
+      <span>📤</span>
+      <span id="texte-btn">Envoyer</span>
+    </button>
+    <button id="btn-vider">✕ Vider la sélection</button>
+
+    <!-- PROGRESSION -->
+    <div id="zone-progression">
+      <div class="label-progression" id="label-progression">Envoi en cours…</div>
+      <div class="barre-fond">
+        <div class="barre-remplie" id="barre-remplie"></div>
+      </div>
+      <div class="compteur" id="compteur"></div>
+    </div>
+
+  </div>
+
+  <!-- SUCCÈS -->
+  <div class="card" id="zone-succes">
+    <span class="succes-icone">✅</span>
+    <div class="succes-titre">Envoi réussi !</div>
+    <p class="succes-texte" id="succes-texte">Vos fichiers ont bien été reçus.<br>Merci !</p>
+    <button id="btn-nouveau">Envoyer d'autres fichiers</button>
+  </div>
+
+  <p class="footer">Vos fichiers sont transmis de façon sécurisée 🔒</p>
+
+  <script>
+    // ─────────────────────────────────────────────
+    //  ⚙️  CONFIGURATION — Remplace l'URL ci-dessous
+    //      par ton URL Google Apps Script (Phase 2)
+    // ─────────────────────────────────────────────
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwYqsZNxxgTF7OcZ82Gtnb4yui8737kVymPe5nIBakPfVWvXbiZX2HuNvptwHpmJOU9/exec';
+    // ─────────────────────────────────────────────
+
+    const inputFichiers   = document.getElementById('input-fichiers');
+    const listeFichiers   = document.getElementById('liste-fichiers');
+    const btnEnvoyer      = document.getElementById('btn-envoyer');
+    const btnVider        = document.getElementById('btn-vider');
+    const zoneDrop        = document.getElementById('zone-drop');
+    const zoneProgression = document.getElementById('zone-progression');
+    const barreRemplie    = document.getElementById('barre-remplie');
+    const compteur        = document.getElementById('compteur');
+    const labelProgression= document.getElementById('label-progression');
+    const zoneSucces      = document.getElementById('zone-succes');
+    const cardUpload      = document.getElementById('card-upload');
+    const zoneErreur      = document.getElementById('zone-erreur');
+    const alerteTaille    = document.getElementById('alerte-taille');
+    const textesBtn       = document.getElementById('texte-btn');
+    const btnNouveau      = document.getElementById('btn-nouveau');
+
+    let fichierSelectionnes = [];
+
+    // Icônes par type MIME
+    function icone(fichier) {
+      const t = fichier.type;
+      if (t.startsWith('image/'))  return '🖼️';
+      if (t.startsWith('video/'))  return '🎬';
+      if (t.startsWith('audio/'))  return '🎵';
+      if (t.includes('pdf'))       return '📄';
+      if (t.includes('word') || fichier.name.endsWith('.docx')) return '📝';
+      if (t.includes('sheet') || fichier.name.endsWith('.xlsx')) return '📊';
+      return '📎';
+    }
+
+    function formatTaille(bytes) {
+      if (bytes < 1024)         return bytes + ' o';
+      if (bytes < 1048576)      return (bytes/1024).toFixed(1) + ' Ko';
+      return (bytes/1048576).toFixed(1) + ' Mo';
+    }
+
+    function mettreAJourListe() {
+      listeFichiers.innerHTML = '';
+      let gros = false;
+
+      fichierSelectionnes.forEach((f, i) => {
+        if (f.size > 35 * 1024 * 1024) gros = true;
+        const div = document.createElement('div');
+        div.className = 'fichier-item';
+        div.id = 'fichier-' + i;
+        div.innerHTML = `
+          <span class="fichier-icone">${icone(f)}</span>
+          <div class="fichier-info">
+            <div class="fichier-nom">${f.name}</div>
+            <div class="fichier-taille">${formatTaille(f.size)}</div>
+          </div>
+          <span class="fichier-statut" id="statut-${i}">⏳</span>
+        `;
+        listeFichiers.appendChild(div);
+      });
+
+      alerteTaille.style.display = gros ? 'block' : 'none';
+
+      if (fichierSelectionnes.length > 0) {
+        btnEnvoyer.style.display = 'flex';
+        btnVider.style.display   = 'block';
+        textesBtn.textContent    = `Envoyer ${fichierSelectionnes.length} fichier${fichierSelectionnes.length > 1 ? 's' : ''}`;
+      } else {
+        btnEnvoyer.style.display = 'none';
+        btnVider.style.display   = 'none';
+      }
+    }
+
+    // Sélection via input
+    inputFichiers.addEventListener('change', () => {
+      fichierSelectionnes = Array.from(inputFichiers.files);
+      zoneErreur.style.display = 'none';
+      mettreAJourListe();
+    });
+
+    // Drag & drop (desktop)
+    zoneDrop.addEventListener('dragover',  e => { e.preventDefault(); zoneDrop.classList.add('survol'); });
+    zoneDrop.addEventListener('dragleave', () => zoneDrop.classList.remove('survol'));
+    zoneDrop.addEventListener('drop', e => {
+      e.preventDefault();
+      zoneDrop.classList.remove('survol');
+      fichierSelectionnes = Array.from(e.dataTransfer.files);
+      zoneErreur.style.display = 'none';
+      mettreAJourListe();
+    });
+
+    // Vider
+    btnVider.addEventListener('click', () => {
+      fichierSelectionnes = [];
+      inputFichiers.value = '';
+      listeFichiers.innerHTML = '';
+      alerteTaille.style.display = 'none';
+      zoneErreur.style.display = 'none';
+      btnEnvoyer.style.display = 'none';
+      btnVider.style.display = 'none';
+    });
+
+    // Lire fichier en base64
+    function lireBase64(fichier) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload  = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = () => reject(new Error('Lecture impossible'));
+        reader.readAsDataURL(fichier);
+      });
+    }
+
+    // Envoi
+    btnEnvoyer.addEventListener('click', async () => {
+      if (fichierSelectionnes.length === 0) return;
+
+      // Vérification URL configurée
+      if (APPS_SCRIPT_URL === 'TON_URL_APPS_SCRIPT') {
+        zoneErreur.textContent = '⚠️ Configuration incomplète : remplace TON_URL_APPS_SCRIPT dans le code.';
+        zoneErreur.style.display = 'block';
+        return;
+      }
+
+      btnEnvoyer.disabled = true;
+      btnVider.style.display = 'none';
+      zoneErreur.style.display = 'none';
+      zoneProgression.style.display = 'block';
+      barreRemplie.style.width = '0%';
+
+      let reussis = 0;
+      let echecs  = 0;
+
+      for (let i = 0; i < fichierSelectionnes.length; i++) {
+        const f = fichierSelectionnes[i];
+        const statutEl = document.getElementById('statut-' + i);
+        labelProgression.textContent = `Envoi : ${f.name}`;
+        compteur.textContent = `Fichier ${i + 1} sur ${fichierSelectionnes.length}`;
+
+        try {
+          const base64 = await lireBase64(f);
+          const payload = {
+            name:     f.name,
+            mimeType: f.type || 'application/octet-stream',
+            data:     base64
+          };
+
+          const reponse = await fetch(APPS_SCRIPT_URL, {
+            method:  'POST',
+            body:    JSON.stringify(payload)
+          });
+
+          const json = await reponse.json();
+          if (json.success) {
+            statutEl.textContent = '✅';
+            reussis++;
+          } else {
+            statutEl.textContent = '❌';
+            echecs++;
+          }
+        } catch (err) {
+          statutEl.textContent = '❌';
+          echecs++;
+        }
+
+        // Mise à jour barre
+        const pct = Math.round(((i + 1) / fichierSelectionnes.length) * 100);
+        barreRemplie.style.width = pct + '%';
+      }
+
+      // Résultat final
+      if (echecs === 0) {
+        // Succès total
+        cardUpload.style.display = 'none';
+        zoneSucces.style.display = 'block';
+        const s = reussis > 1 ? 's' : '';
+        document.getElementById('succes-texte').innerHTML =
+          `<strong>${reussis} fichier${s}</strong> envoyé${s} avec succès.<br>Merci !`;
+      } else {
+        // Succès partiel ou échec
+        btnEnvoyer.disabled = false;
+        btnEnvoyer.style.display = 'flex';
+        if (reussis > 0) {
+          zoneErreur.textContent = `✅ ${reussis} fichier(s) envoyé(s) — ❌ ${echecs} fichier(s) en échec (peut-être trop volumineux).`;
+        } else {
+          zoneErreur.textContent = `❌ Envoi échoué. Vérifiez votre connexion ou réessayez.`;
+        }
+        zoneErreur.style.display = 'block';
+        labelProgression.textContent = 'Envoi terminé';
+      }
+    });
+
+    // Recommencer
+    btnNouveau.addEventListener('click', () => {
+      fichierSelectionnes = [];
+      inputFichiers.value = '';
+      listeFichiers.innerHTML = '';
+      alerteTaille.style.display = 'none';
+      zoneErreur.style.display = 'none';
+      zoneProgression.style.display = 'none';
+      btnEnvoyer.style.display = 'none';
+      btnEnvoyer.disabled = false;
+      btnVider.style.display = 'none';
+      barreRemplie.style.width = '0%';
+      zoneSucces.style.display = 'none';
+      cardUpload.style.display = 'block';
+    });
+  </script>
+</body>
+</html>
